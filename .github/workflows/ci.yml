@@ -69,6 +69,7 @@ jobs:
 
       - name: Compose configuration validation
         env:
+          POSTGRES_PASSWORD: ci-only-placeholder
           DATABASE_URL: postgresql://user:pass@postgres:5432/fraudsentinel
           REDIS_URL: redis://redis:6379
           JWT_SECRET: ci-only-jwt-secret
