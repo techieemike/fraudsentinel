@@ -18,3 +18,5 @@ overrides:
   '@prisma/config@6.19.3>effect': '3.22.1'
   '@nestjs/mau@0.2.9>undici': '6.29.1'
   'tmp@0.0.33': '0.2.7'
+  "glob@>=9.0.0 <=14.0.1": "14.0.2"
+  "minimatch@>=7.0.0 <11.0.1": "11.0.5"
