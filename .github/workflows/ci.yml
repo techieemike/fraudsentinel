@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '24.14.0'
           cache: pnpm
 
       - name: Install dependencies
@@ -55,7 +55,9 @@ jobs:
         run: npm test -- --runInBand
 
       - name: Web tests
-        run: node --test --test-reporter=spec $(find apps/web/src -name '*.test.mjs' -print | sort)
+        working-directory: apps/web
+        run: |
+          find src -name '*.test.mjs' -print0 | sort -z | xargs -0 -r node --test --test-reporter=spec
 
       - name: Production builds
         run: |
