@@ -32,9 +32,14 @@ jobs:
 
       - name: Prisma validate and generate
         working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://localhost:1/fraudsentinel_ci
         run: |
           pnpm exec prisma validate
-          DATABASE_URL=postgresql://localhost/build pnpm exec prisma generate
+          pnpm exec prisma generate
+
+      - name: Build shared XAI package
+        run: pnpm --filter @fraudsentinel/xai build
 
       - name: Type checks
         run: |
