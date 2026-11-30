@@ -1,0 +1,775 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  ANALYST
+  MERCHANT_OWNER
+  VIEWER
+}
+
+enum RiskProfile {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum Decision {
+  ALLOW
+  REVIEW
+  BLOCK
+}
+
+enum ReviewStatus {
+  OPEN
+  IN_PROGRESS
+  INVESTIGATED
+  ESCALATED
+  CLOSED
+}
+
+enum AlertChannel {
+  EMAIL
+  SLACK
+  WHATSAPP
+  WEBHOOK
+  SMS
+}
+
+enum AlertStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum EscalationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  RESOLVED
+}
+
+enum NotificationStatus {
+  SENT
+  FAILED
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+  SLACK
+}
+
+enum PlatformSettingCategory {
+  GENERAL
+  SECURITY
+  ACCESS_CONTROL
+  NOTIFICATIONS
+  AUDIT_COMPLIANCE
+  SYSTEM
+}
+
+enum RuleAction {
+  REVIEW
+  BLOCK
+}
+
+enum RuleField {
+  amount
+  currency
+  paymentChannel
+  country
+  merchantId
+  riskScore
+  riskLevel
+}
+
+enum RuleOperator {
+  eq
+  in
+  gte
+  lte
+  contains
+}
+
+enum ActivationStatus {
+  ACTIVE
+  PENDING_ACTIVATION
+}
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  email     String?
+  phone     String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users              User[]
+  merchants          Merchant[]
+  transactions       Transaction[]
+  permissions        Permission[]
+  auditLogs          AuditLog[]
+  fraudFeatures      FraudFeature[]
+  escalations        Escalation[]
+  investigationNotes InvestigationNote[]
+  alertConfigs       AlertConfig[]
+  alertRecipients    AlertRecipient[]
+  alertOutbox        AlertOutbox[]
+  notificationLogs   NotificationLog[]
+  featureCaches      FeatureCache[]
+  platformSettings   PlatformSetting[]
+  onboardingInvitations OnboardingInvitation[]
+  transactionIngestions TransactionIngestion[]
+  inAppNotifications InAppNotification[]
+  simulationRuns SimulationRun[]
+  fraudRules          FraudRule[]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  orgId     String?
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(ANALYST)
+  phone     String?
+  avatar    String?
+  authVersion Int @default(0)
+  phoneVerifiedAt DateTime?
+  phoneVerifiedNumber String?
+  mfaCredentials MfaCredential[]
+  activationStatus ActivationStatus @default(ACTIVE)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  org Organization? @relation(fields: [orgId], references: [id], onDelete: SetNull)
+
+  reviewedTransactions Transaction[]       @relation("TransactionReviewer")
+  acquiredTransactions Transaction[] @relation("TransactionAcquirer")
+  requestedSimulations SimulationRun[]
+  inAppNotifications InAppNotification[]
+  transactionIngestions TransactionIngestion[]
+  createdEscalations   Escalation[]        @relation("EscalationCreator")
+  resolvedEscalations  Escalation[]        @relation("EscalationResolver")
+  investigationNotes   InvestigationNote[]
+  auditLogs            AuditLog[]
+  alertRecipients      AlertRecipient[]
+  issuedInvitations    OnboardingInvitation[] @relation("OnboardingIssuer")
+  invitationTargets   OnboardingInvitation[] @relation("OnboardingTarget")
+  onboarding           OnboardingRegistration?
+  passwordResetTokens PasswordResetToken[]
+
+  @@unique([id, orgId])
+  @@index([orgId, role])
+  @@index([isActive])
+    merchantOwnerships MerchantOwnership[]
+}
+
+model MfaCredential {
+  id String @id @default(cuid())
+  userId String
+  encryptedSecret String
+  lastCounter BigInt?
+  recoveryHashes Json?
+  enabledAt DateTime?
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  @@index([userId])
+}
+
+model MfaResetRequest {
+  id String @id @default(cuid())
+  userId String
+  orgId String?
+  role Role
+  reason String
+  status String @default("PENDING")
+  firstApproverId String?
+  decidedById String?
+  decidedAt DateTime?
+  createdAt DateTime @default(now())
+  @@index([orgId, status])
+  @@index([userId, status])
+}
+
+enum InvitationKind {
+  INITIAL_ADMIN
+  INDIVIDUAL
+  TEAM
+}
+
+enum OnboardingStage {
+  EMAIL_VERIFICATION
+  PHONE_VERIFICATION
+  MFA_SETUP
+  RECOVERY_ACKNOWLEDGMENT
+  PENDING_APPROVAL
+  PENDING_PLATFORM_APPROVAL
+  ACTIVE
+  REJECTED
+}
+
+enum VerificationChannel {
+  EMAIL
+  SMS
+}
+
+model OnboardingInvitation {
+  id           String @id @default(cuid())
+  orgId        String?
+  issuerId     String
+  targetUserId String?
+  kind         InvitationKind
+  role         Role
+  tokenHash    String @unique
+  emailRestriction String?
+  nameRestriction String?
+  phoneRestriction String?
+  description String?
+  encryptedLink String?
+  maxRegistrations Int
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  createdAt    DateTime @default(now())
+
+  org          Organization? @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  issuer       User @relation("OnboardingIssuer", fields: [issuerId], references: [id], onDelete: Restrict)
+  targetUser   User? @relation("OnboardingTarget", fields: [targetUserId, orgId], references: [id, orgId], onDelete: Restrict)
+  registrations OnboardingRegistration[]
+  messages      OnboardingMessage[]
+
+  @@unique([id, orgId])
+  @@index([orgId, createdAt])
+}
+
+model OnboardingRegistration {
+  id             String @id @default(cuid())
+  orgId          String?
+  invitationId   String
+  userId         String @unique
+  sessionHash    String? @unique
+  sessionExpiresAt DateTime?
+  stage          OnboardingStage @default(EMAIL_VERIFICATION)
+  emailVerifiedAt DateTime?
+  phoneVerifiedAt DateTime?
+  encryptedTotpSecret String?
+  lastTotpCounter BigInt?
+  recoveryCodes  Json?
+  decidedAt      DateTime?
+  decidedById    String?
+  submittedAt    DateTime?
+  recoveryAcknowledgedAt DateTime?
+  createdAt      DateTime @default(now())
+
+  invitation     OnboardingInvitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+  user           User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  challenges     OnboardingChallenge[]
+
+  @@unique([userId, orgId])
+  @@index([orgId, stage])
+  @@index([invitationId, orgId])
+}
+
+model OnboardingChallenge {
+  registrationId String
+  channel        VerificationChannel
+  codeDigest     String
+  expiresAt      DateTime
+  resendAfter    DateTime
+  attempts       Int @default(0)
+  consumedAt     DateTime?
+
+  registration   OnboardingRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+
+  @@id([registrationId, channel])
+}
+
+model OnboardingMessage {
+  id             String @id @default(cuid())
+  orgId          String?
+  invitationId   String
+  channel        VerificationChannel
+  purpose        String
+  encryptedPayload String?
+  expiresAt      DateTime
+  availableAt    DateTime @default(now())
+  attempts       Int @default(0)
+  acceptedAt     DateTime?
+  failedAt       DateTime?
+  createdAt      DateTime @default(now())
+  deduplicationKey String? @unique
+
+  invitation     OnboardingInvitation @relation(fields: [invitationId], references: [id], onDelete: Restrict)
+
+  @@index([availableAt, acceptedAt, failedAt])
+  @@index([invitationId, orgId])
+}
+
+model Permission {
+  id     String  @id @default(cuid())
+  orgId  String?
+  action String
+  role   Role
+
+  org Organization? @relation(fields: [orgId], references: [id], onDelete: Cascade)
+
+  @@unique([orgId, role, action])
+  @@index([orgId])
+}
+
+model Merchant {
+  id             String      @id @default(cuid())
+  orgId          String
+  name           String
+  email          String
+  riskProfile    RiskProfile @default(LOW)
+  alertThreshold Float?
+  baseAmount     Decimal?    @db.Decimal(18, 2)
+  stdAmount      Decimal?    @db.Decimal(18, 2)
+  isActive       Boolean     @default(true)
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  org           Organization   @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  transactions  Transaction[]
+  transactionIngestions TransactionIngestion[]
+  alertConfigs  AlertConfig[]
+  featureCaches FeatureCache[]
+
+  @@unique([id, orgId])
+  @@unique([orgId, email])
+  @@index([orgId])
+  @@index([orgId, isActive])
+    ownerships MerchantOwnership[]
+}
+
+model Transaction {
+  id                   String       @id @default(cuid())
+  orgId                String
+  merchantId           String
+  transactionRef       String
+  idempotencyKey       String?
+  amount               Decimal      @db.Decimal(18, 2)
+  currency             String       @db.VarChar(3)
+  paymentChannel       String?
+  country              String?
+  rawPayload           Json?
+  features              Json?
+  riskScore             Float?
+  confidence            Float?
+  riskLevel             RiskLevel?
+  decision              Decision     @default(REVIEW)
+  decisionReason        String?
+  modelVersion          String?
+  aiExplanation         String?
+  reviewStatus          ReviewStatus @default(OPEN)
+  reviewedById          String?
+  acquiredById String?
+  acquiredAt DateTime?
+  reviewedAt            DateTime?
+  reviewedNote          String?
+  transactionTimestamp  DateTime     @default(now())
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+
+  org        Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  merchant   Merchant     @relation(fields: [merchantId, orgId], references: [id, orgId], onDelete: Restrict)
+  reviewedBy User?        @relation("TransactionReviewer", fields: [reviewedById, orgId], references: [id, orgId], onDelete: Restrict)
+  acquiredBy User? @relation("TransactionAcquirer", fields: [acquiredById, orgId], references: [id, orgId], onDelete: Restrict)
+
+  fraudFeatures      FraudFeature[]
+  ingestion          TransactionIngestion?
+  inAppNotifications InAppNotification[]
+  escalations        Escalation[]
+  investigationNotes InvestigationNote[]
+
+  @@unique([id, orgId])
+  @@unique([orgId, transactionRef])
+  @@unique([orgId, idempotencyKey])
+  @@index([orgId, merchantId, createdAt])
+  @@index([orgId, decision, createdAt])
+  @@index([orgId, reviewStatus])
+  @@index([orgId, acquiredById, reviewStatus])
+  @@index([orgId, transactionTimestamp])
+  @@index([riskLevel])
+}
+
+enum TransactionProcessingStatus {
+  ACCEPTED
+  PROCESSING
+  SCORED
+  FAILED
+}
+
+model TransactionIngestion {
+  id String @id @default(cuid())
+  orgId String
+  merchantId String
+  actorId String?
+  eventId String @db.Uuid
+  transactionRef String
+  payload Json
+  payloadHash String @db.Char(64)
+  status TransactionProcessingStatus @default(ACCEPTED)
+  transactionId String?
+  simulationRunId String?
+  syntheticScenario String?
+  syntheticGroundTruthFraud Boolean?
+  attempts Int @default(0)
+  publishedAt DateTime?
+  publishAttempts Int @default(0)
+  publishOwner String?
+  publishLeaseUntil DateTime?
+  nextPublishAt DateTime @default(now())
+  processingStartedAt DateTime?
+  scoredAt DateTime?
+  failedAt DateTime?
+  errorCode String?
+  processingMs Float?
+  inferenceMs Float?
+  explanationMs Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  org Organization @relation(fields:[orgId],references:[id],onDelete:Restrict)
+  actor User? @relation(fields:[actorId,orgId],references:[id,orgId],onDelete:Restrict)
+  simulationRun SimulationRun? @relation(fields:[simulationRunId,orgId],references:[id,orgId],onDelete:Restrict)
+  merchant Merchant @relation(fields:[merchantId,orgId],references:[id,orgId],onDelete:Restrict)
+  transaction Transaction? @relation(fields:[transactionId,orgId],references:[id,orgId],onDelete:Restrict)
+  @@unique([orgId,eventId])
+  @@unique([orgId,transactionRef])
+  @@unique([transactionId,orgId])
+  @@index([publishedAt,nextPublishAt])
+  @@index([orgId,status,createdAt])
+  @@index([simulationRunId])
+}
+
+enum SimulationStatus {
+  RUNNING
+  PAUSED
+  STOPPED
+}
+
+model SimulationRun {
+  id String @id @default(cuid())
+  orgId String
+  requestedById String
+  status SimulationStatus @default(RUNNING)
+  rate Float @default(1)
+  scenarioMix Json
+  channelMix Json?
+  sequence Int @default(0)
+  generated Int @default(0)
+  nextAt DateTime @default(now())
+  leaseOwner String?
+  leaseUntil DateTime?
+  lastError String?
+  stoppedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  org Organization @relation(fields:[orgId],references:[id],onDelete:Restrict)
+  requestedBy User @relation(fields:[requestedById],references:[id],onDelete:Restrict)
+  ingestions TransactionIngestion[]
+  @@unique([id,orgId])
+  @@index([status,nextAt])
+  @@index([orgId,createdAt])
+}
+
+model FraudFeature {
+  id               String   @id @default(cuid())
+  orgId            String
+  transactionId    String
+  signalType       String
+  signalValue      String
+  riskContribution Float
+  createdAt        DateTime @default(now())
+
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  transaction Transaction  @relation(fields: [transactionId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@index([orgId, transactionId])
+  @@index([signalType])
+}
+
+model Escalation {
+  // The unique pending (orgId, transactionId) index is managed by SQL migration.
+  id                String           @id @default(cuid())
+  orgId             String
+  transactionId     String
+  originalRiskLevel RiskLevel
+  riskScore         Float?
+  aiExplanation     String?
+  createdById       String
+  resolvedById      String?
+  escalatedAt       DateTime         @default(now())
+  resolvedAt        DateTime?
+  status            EscalationStatus @default(PENDING)
+  reason            String?
+  resolution        String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  transaction Transaction  @relation(fields: [transactionId, orgId], references: [id, orgId], onDelete: Restrict)
+  createdBy   User         @relation("EscalationCreator", fields: [createdById, orgId], references: [id, orgId], onDelete: Restrict)
+  resolvedBy  User?        @relation("EscalationResolver", fields: [resolvedById, orgId], references: [id, orgId], onDelete: Restrict)
+
+  investigationNotes InvestigationNote[]
+  inAppNotifications InAppNotification[]
+
+  @@unique([id, orgId])
+  @@index([orgId, status])
+  @@index([orgId, createdAt])
+  @@index([orgId, transactionId])
+}
+
+model InvestigationNote {
+  id            String   @id @default(cuid())
+  orgId         String
+  transactionId String
+  escalationId  String?
+  userId        String
+  note          String
+  createdAt     DateTime @default(now())
+
+  org         Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  transaction Transaction  @relation(fields: [transactionId, orgId], references: [id, orgId], onDelete: Cascade)
+  escalation  Escalation?  @relation(fields: [escalationId, orgId], references: [id, orgId], onDelete: Restrict)
+  user        User         @relation(fields: [userId, orgId], references: [id, orgId], onDelete: Restrict)
+
+  @@index([orgId, transactionId])
+  @@index([orgId, escalationId])
+  @@index([orgId, userId])
+}
+
+model AlertConfig {
+  id         String       @id @default(cuid())
+  orgId      String
+  merchantId String
+  channel    AlertChannel
+  webhookUrl String?
+  threshold  Float?
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  merchant Merchant     @relation(fields: [merchantId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@unique([merchantId, channel])
+  @@index([orgId])
+}
+
+model AlertRecipient {
+  id              String   @id @default(cuid())
+  orgId           String
+  userId          String?
+  email           String?
+  phone           String?
+  emailEnabled    Boolean  @default(true)
+  whatsappEnabled Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  org  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User?        @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([orgId, userId])
+  @@index([orgId])
+}
+
+model AlertOutbox {
+  id          String       @id @default(cuid())
+  orgId       String
+  eventType   String
+  aggregateId String
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+  availableAt DateTime     @default(now())
+  processedAt DateTime?
+  lastError   String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+
+  @@index([status, availableAt])
+  @@index([orgId, createdAt])
+  @@index([aggregateId])
+}
+
+model NotificationLog {
+  id             String              @id @default(cuid())
+  orgId          String
+  transactionRef String
+  channel        NotificationChannel
+  recipientEmail String?
+  recipientPhone String?
+  riskScore      Float?
+  riskLevel      RiskLevel?
+  messageContent String?
+  status         NotificationStatus  @default(SENT)
+  sentAt         DateTime?
+  errorMessage   String?
+  createdAt      DateTime            @default(now())
+
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+
+  @@index([orgId, transactionRef])
+  @@index([orgId, createdAt])
+}
+
+enum InAppPriority {
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model InAppNotification {
+  id String @id @default(cuid())
+  orgId String
+  recipientId String
+  eventKey String
+  type String
+  priority InAppPriority
+  transactionId String
+  escalationId String?
+  message String
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  org Organization @relation(fields:[orgId],references:[id],onDelete:Restrict)
+  recipient User @relation(fields:[recipientId,orgId],references:[id,orgId],onDelete:Restrict)
+  transaction Transaction @relation(fields:[transactionId,orgId],references:[id,orgId],onDelete:Restrict)
+  escalation Escalation? @relation(fields:[escalationId,orgId],references:[id,orgId],onDelete:Restrict)
+  @@unique([orgId,recipientId,eventKey])
+  @@index([orgId,recipientId,readAt,createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  orgId     String?
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  org  Organization? @relation(fields: [orgId], references: [id], onDelete: SetNull)
+  user User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([orgId, entity, entityId])
+  @@index([orgId, createdAt])
+  @@index([userId])
+}
+
+model FeatureCache {
+  id         String   @id @default(cuid())
+  orgId      String
+  merchantId String
+  date       DateTime @db.Date
+  features   Json
+  createdAt  DateTime @default(now())
+
+  org      Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+  merchant Merchant     @relation(fields: [merchantId, orgId], references: [id, orgId], onDelete: Cascade)
+
+  @@unique([merchantId, date])
+  @@index([orgId, date])
+}
+model PlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   // Setting name; globally unique where orgId IS NULL, uniquely per org where orgId set
+  category    PlatformSettingCategory
+  value       Json
+  orgId       String?  // FK to Organization (nullable); null = global setting
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  org Organization? @relation(fields: [orgId], references: [id], onDelete: SetNull)
+
+  @@index([category])
+  @@index([orgId])
+}
+
+model FraudRule {
+  id          String      @id @default(cuid())
+  orgId       String
+  name        String
+  description String?
+  priority    Int         @default(100)
+  conditions  Json
+  action      RuleAction  @default(REVIEW)
+  enabled     Boolean     @default(true)
+  version     Int         @default(1)
+  createdById String
+  updatedById String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  org Organization @relation(fields: [orgId], references: [id], onDelete: Restrict)
+
+  @@unique([orgId, name])
+  @@index([orgId, enabled, priority])
+}
+
+model MerchantOwnership {
+  id         String   @id @default(cuid())
+  orgId      String
+  merchantId String
+  userId     String
+  createdAt  DateTime @default(now())
+
+  merchant Merchant @relation(fields: [merchantId, orgId], references: [id, orgId], onDelete: Restrict)
+
+  user User @relation(fields: [userId, orgId], references: [id, orgId], onDelete: Restrict)
+
+  @@unique([orgId, merchantId, userId])
+  @@index([orgId, userId])
+  @@index([orgId, merchantId])
+}
+
+model PasswordResetToken {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([expiresAt])
+}

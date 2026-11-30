@@ -1,0 +1,33 @@
+name: fraudsentinel-edge
+
+x-logging: &edge-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
+services:
+  proxy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    logging: *edge-logging
+    environment:
+      APP_HOSTNAME: ${APP_HOSTNAME:?Provide the public HTTPS hostname}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ../proxy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
+    name: ${FRAUDSENTINEL_EDGE_NETWORK:-fraudsentinel-edge}
+
+volumes:
+  caddy_data:
+  caddy_config:

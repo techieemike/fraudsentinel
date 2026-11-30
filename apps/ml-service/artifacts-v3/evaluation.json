@@ -1,0 +1,708 @@
+{
+  "version": "synthetic-trees-graphsage-v3",
+  "limitation": "Synthetic entity-disjoint chronological cohorts; not evidence of real-world effectiveness. Graph attribution is relation ablation, not causal proof.",
+  "splits": [
+    {
+      "seed": 110,
+      "rows": 12000,
+      "positive_rows": 161,
+      "prevalence": 0.013416666666666667,
+      "entity_namespace": "split-110",
+      "first_timestamp": 1767225600.0,
+      "last_timestamp": 1767765555.0,
+      "data_sha256": "22d5f3331a248218eba3414c713bf4b9573e25fad0e21931d6a63a0ccdb510c9"
+    },
+    {
+      "seed": 111,
+      "rows": 4000,
+      "positive_rows": 38,
+      "prevalence": 0.0095,
+      "entity_namespace": "split-111",
+      "first_timestamp": 1769904000.0,
+      "last_timestamp": 1770083955.0,
+      "data_sha256": "74145782829372d808ad04267b4673e5f330f39f97d81979b3025216f4c51dad"
+    },
+    {
+      "seed": 112,
+      "rows": 4000,
+      "positive_rows": 39,
+      "prevalence": 0.00975,
+      "entity_namespace": "split-112",
+      "first_timestamp": 1772323200.0,
+      "last_timestamp": 1772503155.0,
+      "data_sha256": "fa65606bd9badbe3da2ac94394e0a3df6fc25778678a529fbe970664d11a1635"
+    },
+    {
+      "seed": 113,
+      "rows": 6000,
+      "positive_rows": 63,
+      "prevalence": 0.0105,
+      "entity_namespace": "split-113",
+      "first_timestamp": 1775001600.0,
+      "last_timestamp": 1775271555.0,
+      "data_sha256": "92b957534a913938178a43ce6d7fcf197141567579eb77283cf1ca9dc971cbd1"
+    }
+  ],
+  "validation": {
+    "lightgbm": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.01868963647080457,
+      "roc_auc": 0.6356074288414606,
+      "brier": 0.009631866846644204,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 4000,
+          "predicted": 0.009718941894712734,
+          "observed": 0.00975
+        }
+      ]
+    },
+    "xgboost": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.022898909682258346,
+      "roc_auc": 0.7027136374523398,
+      "brier": 0.009604298629757292,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 3998,
+          "predicted": 0.009780331578310668,
+          "observed": 0.00975487743871936
+        },
+        {
+          "count": 2,
+          "predicted": 0.0552275411252027,
+          "observed": 0.0
+        }
+      ]
+    },
+    "graphsage": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.03367773748876613,
+      "roc_auc": 0.6921199645259226,
+      "brier": 0.009581042813239043,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 3991,
+          "predicted": 0.009781712150291656,
+          "observed": 0.00952142320220496
+        },
+        {
+          "count": 9,
+          "predicted": 0.05374945077243191,
+          "observed": 0.1111111111111111
+        }
+      ]
+    },
+    "tabular": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.021721492684814818,
+      "roc_auc": 0.6820603447717813,
+      "brier": 0.009612421856979608,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 4000,
+          "predicted": 0.009760998538898428,
+          "observed": 0.00975
+        }
+      ]
+    },
+    "equal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.025007482907319453,
+      "roc_auc": 0.693738307472213,
+      "brier": 0.009598122507272657,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 4000,
+          "predicted": 0.009800878879996106,
+          "observed": 0.00975
+        }
+      ]
+    },
+    "experimental_30_30_40": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.02569530325067068,
+      "roc_auc": 0.6946251594067802,
+      "brier": 0.009595723397546475,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 4000,
+          "predicted": 0.009808854948215644,
+          "observed": 0.00975
+        }
+      ]
+    },
+    "tabular_emphasis": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0227792983507807,
+      "roc_auc": 0.6866370186238907,
+      "brier": 0.009607728886879212,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 4000,
+          "predicted": 0.00977296264122773,
+          "observed": 0.00975
+        }
+      ]
+    },
+    "graph_emphasis": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.029288420931228996,
+      "roc_auc": 0.6945539523171433,
+      "brier": 0.009586828039666418,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 3999,
+          "predicted": 0.009833974065639078,
+          "observed": 0.009752438109527382
+        },
+        {
+          "count": 1,
+          "predicted": 0.0529267323235511,
+          "observed": 0.0
+        }
+      ]
+    },
+    "validation_optimized": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.03367773748876613,
+      "roc_auc": 0.6921199645259226,
+      "brier": 0.009581042813239043,
+      "confusion_matrix": [
+        [
+          3961,
+          0
+        ],
+        [
+          39,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 4000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 3991,
+          "predicted": 0.009781712150291656,
+          "observed": 0.00952142320220496
+        },
+        {
+          "count": 9,
+          "predicted": 0.05374945077243191,
+          "observed": 0.1111111111111111
+        }
+      ]
+    }
+  },
+  "test": {
+    "lightgbm": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.034987922866865195,
+      "roc_auc": 0.724185963195564,
+      "brier": 0.01032259187098344,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 6000,
+          "predicted": 0.009623556272049643,
+          "observed": 0.0105
+        }
+      ]
+    },
+    "xgboost": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.057072431903662346,
+      "roc_auc": 0.7809553218850843,
+      "brier": 0.0102671251454831,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 5991,
+          "predicted": 0.0094183001908366,
+          "observed": 0.010181939576030712
+        },
+        {
+          "count": 9,
+          "predicted": 0.052626653114032945,
+          "observed": 0.2222222222222222
+        }
+      ]
+    },
+    "graphsage": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.04215209967901157,
+      "roc_auc": 0.7933059024519358,
+      "brier": 0.010258071461895541,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 5990,
+          "predicted": 0.009536296108193482,
+          "observed": 0.010350584307178631
+        },
+        {
+          "count": 10,
+          "predicted": 0.05896736957117719,
+          "observed": 0.1
+        }
+      ]
+    },
+    "tabular": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.04798560840173816,
+      "roc_auc": 0.7682304407923406,
+      "brier": 0.010290004111470626,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 6000,
+          "predicted": 0.00955333449613552,
+          "observed": 0.0105
+        }
+      ]
+    },
+    "equal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.04656198903700447,
+      "roc_auc": 0.7824030628477319,
+      "brier": 0.010275937000758373,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 6000,
+          "predicted": 0.009575116740967608,
+          "observed": 0.0105
+        }
+      ]
+    },
+    "experimental_30_30_40": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.046343664086402156,
+      "roc_auc": 0.7842531768757135,
+      "brier": 0.01027353432591839,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 5998,
+          "predicted": 0.009565764216921874,
+          "observed": 0.010503501167055685
+        },
+        {
+          "count": 2,
+          "predicted": 0.050692683253377405,
+          "observed": 0.0
+        }
+      ]
+    },
+    "tabular_emphasis": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.05291469657705854,
+      "roc_auc": 0.7736765134440728,
+      "brier": 0.010285424574367291,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 6000,
+          "predicted": 0.009559869169585147,
+          "observed": 0.0105
+        }
+      ]
+    },
+    "graph_emphasis": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.0429963623624494,
+      "roc_auc": 0.7898382754370626,
+      "brier": 0.010264416621761141,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 5995,
+          "predicted": 0.009560240948975497,
+          "observed": 0.010341951626355296
+        },
+        {
+          "count": 5,
+          "predicted": 0.0561637545178668,
+          "observed": 0.2
+        }
+      ]
+    },
+    "validation_optimized": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "pr_auc": 0.04215209967901157,
+      "roc_auc": 0.7933059024519358,
+      "brier": 0.010258071461895541,
+      "confusion_matrix": [
+        [
+          5937,
+          0
+        ],
+        [
+          63,
+          0
+        ]
+      ],
+      "routing_40_70_90": {
+        "LOW": 6000,
+        "MEDIUM": 0,
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "calibration_bins": [
+        {
+          "count": 5990,
+          "predicted": 0.009536296108193482,
+          "observed": 0.010350584307178631
+        },
+        {
+          "count": 10,
+          "predicted": 0.05896736957117719,
+          "observed": 0.1
+        }
+      ]
+    }
+  },
+  "selectedWeights": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "fallbackWeights": [
+    0.0,
+    1.0,
+    0
+  ],
+  "cold_start_test": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "pr_auc": 0.03529535868055737,
+    "roc_auc": 0.7975100994302611,
+    "brier": 0.010290433481637258,
+    "confusion_matrix": [
+      [
+        5937,
+        0
+      ],
+      [
+        63,
+        0
+      ]
+    ],
+    "routing_40_70_90": {
+      "LOW": 6000,
+      "MEDIUM": 0,
+      "HIGH": 0,
+      "CRITICAL": 0
+    },
+    "calibration_bins": [
+      {
+        "count": 6000,
+        "predicted": 0.009752860159613193,
+        "observed": 0.0105
+      }
+    ]
+  },
+  "single_inference_ms": {
+    "lightgbm": {
+      "p50": 0.2632499672472477,
+      "p95": 0.7606399711221448
+    },
+    "xgboost": {
+      "p50": 4.403150058351457,
+      "p95": 8.354980021249503
+    },
+    "graphsage": {
+      "p50": 0.2754500019364059,
+      "p95": 0.532514980295673
+    }
+  }
+}

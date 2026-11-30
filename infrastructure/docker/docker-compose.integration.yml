@@ -1,0 +1,39 @@
+name: fraudsentinel-isolated
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fraudsentinel_isolated
+      POSTGRES_USER: fraudsentinel_isolated
+      POSTGRES_PASSWORD: ${FS_ISOLATED_POSTGRES_PASSWORD:?Set the isolated test database password}
+    ports:
+      - "127.0.0.1:55456:5432"
+    volumes:
+      - isolated_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraudsentinel_isolated -d fraudsentinel_isolated"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:16381:6379"
+  kafka:
+    image: apache/kafka:3.8.0
+    ports:
+      - "127.0.0.1:19092:19092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: HOST://:19092,CONTROLLER://:19093
+      KAFKA_ADVERTISED_LISTENERS: HOST://127.0.0.1:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: HOST:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: HOST
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:19093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+
+volumes:
+  isolated_pg:

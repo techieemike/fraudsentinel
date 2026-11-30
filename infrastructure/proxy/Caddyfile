@@ -1,0 +1,35 @@
+# Current HTTPS edge configuration for the V2 ports and routes.
+# APP_HOSTNAME must be a real DNS name with ports 80/443 reachable for ACME,
+# unless certificates are supplied by the deployment environment.
+{
+	log {
+		output stdout
+		format json
+	}
+}
+
+https://{$APP_HOSTNAME} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	# Internal operational endpoints are never exposed at the public edge.
+	@internal path /metrics /api/metrics /api/docs /api/stream/status
+	handle @internal {
+		respond "Not found" 404
+	}
+
+	handle /api/v1/* {
+		reverse_proxy api:3300
+	}
+
+	handle {
+		reverse_proxy web:3001
+	}
+}

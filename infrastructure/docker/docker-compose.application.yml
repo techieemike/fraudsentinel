@@ -1,0 +1,114 @@
+name: fraudsentinel-application
+
+x-logging: &service-logging
+  driver: json-file
+  options:
+    max-size: '10m'
+    max-file: '5'
+
+x-api-environment: &api-environment
+  NODE_ENV: production
+  PORT: 3300
+  API_PREFIX: api/v1
+  DATABASE_URL: ${DATABASE_URL:?Provide the existing unified database URL using postgres:5432 on its Docker network}
+  REDIS_URL: ${REDIS_URL:?Provide the existing Redis URL using redis:6379 on its Docker network}
+  JWT_SECRET: ${JWT_SECRET:?Provide the existing JWT secret}
+  MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Provide the existing MFA key}
+  ONBOARDING_KEY: ${ONBOARDING_KEY:?Provide the existing onboarding key}
+  APP_PUBLIC_URL: ${APP_PUBLIC_URL:?Provide the official HTTPS login origin}
+  CORS_ORIGIN: ${CORS_ORIGIN:?Provide the official HTTPS frontend origin}
+  FRAUD_SCORER_URL: http://ml:8001/score
+  FRAUD_SCORER_API_KEY: ${FRAUD_SCORER_API_KEY:?Provide a new shared service secret of at least32characters}
+  KAFKA_BROKERS: kafka:29092
+  KAFKA_TRANSACTION_TOPIC: fraudsentinel.transactions.v1
+  KAFKA_DEAD_LETTER_TOPIC: fraudsentinel.transactions.v1.dead-letter
+  KAFKA_GROUP_ID: fraudsentinel-scoring-v1
+  KAFKA_TLS_ENABLED: ${KAFKA_TLS_ENABLED:-false}
+  KAFKA_TLS_CA_FILE: ${KAFKA_TLS_CA_FILE:-}
+  KAFKA_TLS_CERT_FILE: ${KAFKA_TLS_CERT_FILE:-}
+  KAFKA_TLS_KEY_FILE: ${KAFKA_TLS_KEY_FILE:-}
+  KAFKA_SASL_MECHANISM: ${KAFKA_SASL_MECHANISM:-}
+  KAFKA_SASL_USERNAME: ${KAFKA_SASL_USERNAME:-}
+  KAFKA_SASL_PASSWORD: ${KAFKA_SASL_PASSWORD:-}
+  IN_APP_NOTIFICATIONS_ENABLED: 'true'
+  SANDBOX_ALERTS_ENABLED: 'false'
+  SIMULATOR_ENABLED: 'false'
+
+services:
+  api:
+    image: ${API_IMAGE:-fraudsentinel-api:local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    environment:
+      <<: *api-environment
+      KAFKA_WORKER_ENABLED: 'false'
+      SIMULATOR_WORKER_ENABLED: 'false'
+    ports: ['127.0.0.1:3300:3300']
+    cpus: '1.0'
+    mem_limit: 768m
+    logging: *service-logging
+    networks: [application, edge, database, kafka]
+    restart: unless-stopped
+    depends_on:
+      ml: {condition: service_healthy}
+
+  worker:
+    image: ${WORKER_IMAGE:-fraudsentinel-worker:local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.api
+    command: ['node', 'dist/worker.main']
+    environment:
+      <<: *api-environment
+      KAFKA_WORKER_ENABLED: 'true'
+      SIMULATOR_WORKER_ENABLED: 'false'
+    healthcheck: {disable: true}
+    cpus: '1.0'
+    mem_limit: 768m
+    logging: *service-logging
+    networks: [application, database, kafka]
+    restart: unless-stopped
+    depends_on:
+      ml: {condition: service_healthy}
+
+  web:
+    image: ${WEB_IMAGE:-fraudsentinel-web:local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.web
+    environment:
+      NODE_ENV: production
+      API_INTERNAL_URL: http://api:3300
+    ports: ['127.0.0.1:3001:3001']
+    cpus: '0.75'
+    mem_limit: 512m
+    logging: *service-logging
+    networks: [application, edge]
+    restart: unless-stopped
+
+  ml:
+    image: ${ML_IMAGE:-fraudsentinel-ml:local}
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile.ml
+    environment:
+      NODE_ENV: production
+      FRAUD_SCORER_API_KEY: ${FRAUD_SCORER_API_KEY:?Provide a service secret}
+    cpus: '1.0'
+    mem_limit: 1g
+    logging: *service-logging
+    networks: [application]
+    restart: unless-stopped
+
+networks:
+  application:
+  edge:
+    external: true
+    name: ${FRAUDSENTINEL_EDGE_NETWORK:-fraudsentinel-edge}
+  database:
+    external: true
+    name: ${FRAUDSENTINEL_DB_NETWORK:-fraudsentinel-v2_default}
+  kafka:
+    external: true
+    name: ${FRAUDSENTINEL_KAFKA_NETWORK:-fraudsentinel-kafka_default}

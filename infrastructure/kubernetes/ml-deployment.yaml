@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ml
+  namespace: fraudsentinel
+  labels:
+    app.kubernetes.io/name: fraudsentinel
+    app.kubernetes.io/component: ml
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: ml
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: fraudsentinel
+        app.kubernetes.io/component: ml
+    spec:
+      restartPolicy: Always
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: ml
+          image: ghcr.io/example/fraudsentinel-ml:v2.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8001
+          env:
+            - name: NODE_ENV
+              value: production
+            - name: FRAUD_SCORER_HOST
+              value: 0.0.0.0
+            - name: FRAUD_SCORER_PORT
+              value: '8001'
+            - name: OMP_NUM_THREADS
+              value: '1'
+            - name: OPENBLAS_NUM_THREADS
+              value: '1'
+            - name: FRAUD_SCORER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fraudsentinel-secrets
+                  key: FRAUD_SCORER_API_KEY
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: '1'
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ['ALL']

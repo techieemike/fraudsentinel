@@ -1,0 +1,89 @@
+{
+  "version": "synthetic-trees-graphsage-v3",
+  "training": "synthetic only; no real-world validation",
+  "features": [
+    "log_amount",
+    "utc_night",
+    "merchant_mean_log_amount",
+    "accountId_mean_log_amount",
+    "deviceId_mean_log_amount",
+    "networkId_mean_log_amount",
+    "merchant_history_count_capped_5",
+    "accountId_history_count_capped_5",
+    "deviceId_history_count_capped_5",
+    "networkId_history_count_capped_5"
+  ],
+  "relations": [
+    "merchant",
+    "accountId",
+    "deviceId",
+    "networkId"
+  ],
+  "calibration": [
+    [
+      0.3732327189386823,
+      -2.8097499304207325
+    ],
+    [
+      0.7144887654521587,
+      -1.4464621415102408
+    ],
+    [
+      0.7481477405196474,
+      -1.352103887255577
+    ]
+  ],
+  "weights": [
+    0.0,
+    0.0,
+    1.0
+  ],
+  "fallbackWeights": [
+    0.0,
+    1.0,
+    0
+  ],
+  "selectionMetric": "validation Brier score",
+  "datasetSplits": [
+    {
+      "seed": 110,
+      "rows": 12000,
+      "positive_rows": 161,
+      "prevalence": 0.013416666666666667,
+      "entity_namespace": "split-110",
+      "first_timestamp": 1767225600.0,
+      "last_timestamp": 1767765555.0,
+      "data_sha256": "22d5f3331a248218eba3414c713bf4b9573e25fad0e21931d6a63a0ccdb510c9"
+    },
+    {
+      "seed": 111,
+      "rows": 4000,
+      "positive_rows": 38,
+      "prevalence": 0.0095,
+      "entity_namespace": "split-111",
+      "first_timestamp": 1769904000.0,
+      "last_timestamp": 1770083955.0,
+      "data_sha256": "74145782829372d808ad04267b4673e5f330f39f97d81979b3025216f4c51dad"
+    },
+    {
+      "seed": 112,
+      "rows": 4000,
+      "positive_rows": 39,
+      "prevalence": 0.00975,
+      "entity_namespace": "split-112",
+      "first_timestamp": 1772323200.0,
+      "last_timestamp": 1772503155.0,
+      "data_sha256": "fa65606bd9badbe3da2ac94394e0a3df6fc25778678a529fbe970664d11a1635"
+    },
+    {
+      "seed": 113,
+      "rows": 6000,
+      "positive_rows": 63,
+      "prevalence": 0.0105,
+      "entity_namespace": "split-113",
+      "first_timestamp": 1775001600.0,
+      "last_timestamp": 1775271555.0,
+      "data_sha256": "92b957534a913938178a43ce6d7fcf197141567579eb77283cf1ca9dc971cbd1"
+    }
+  ]
+}

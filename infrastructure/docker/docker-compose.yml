@@ -1,0 +1,39 @@
+name: fraudsentinel-v2
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fraudsentinel-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fraudsentinel
+      POSTGRES_USER: fraudsentinel
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in apps/api/.env}
+    ports:
+      - "127.0.0.1:5456:5432"
+    volumes:
+      - fraudsentinel_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fraudsentinel -d fraudsentinel"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: fraudsentinel-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6381:6379"
+    volumes:
+      - fraudsentinel_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  fraudsentinel_postgres_data:
+  fraudsentinel_redis_data:

@@ -1,0 +1,33 @@
+# Build context exclusions. Keep secrets, host artefacts and large local
+# evidence out of image contexts while retaining model artifacts required by
+# the scorer image.
+**/node_modules
+**/.next
+**/.turbo
+**/dist
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.log
+**/mlruns
+**/data
+.git
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.dump
+*.dump.*
+*.baseline.json
+*.benchmark.json
+*.pem
+*.key
+*.pfx
+*.p12
+security.env
+database-backups
+infrastructure/monitoring/grafana_data
+%TEMP%
+.tmp

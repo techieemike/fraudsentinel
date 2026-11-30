@@ -1,0 +1,99 @@
+{
+  "version": "synthetic-trees-graphsage-v3.1",
+  "training": "synthetic only; no real-world validation",
+  "features": [
+    "log_amount",
+    "utc_night",
+    "merchant_mean_log_amount",
+    "accountId_mean_log_amount",
+    "deviceId_mean_log_amount",
+    "networkId_mean_log_amount",
+    "merchant_history_count_capped_5",
+    "accountId_history_count_capped_5",
+    "deviceId_history_count_capped_5",
+    "networkId_history_count_capped_5"
+  ],
+  "relations": [
+    "merchant",
+    "accountId",
+    "deviceId",
+    "networkId"
+  ],
+  "calibration": [
+    [
+      0.9583745977343274,
+      0.345049768248323
+    ],
+    [
+      0.9951508020661708,
+      0.3157776708674169
+    ],
+    [
+      0.9201186996994333,
+      0.18649241218803356
+    ]
+  ],
+  "fallbackCalibration": [
+    [
+      1.1677360647672412,
+      0.007075035507906821
+    ],
+    [
+      2.3329157157196923,
+      7.760576856315935
+    ]
+  ],
+  "weights": [
+    0.6,
+    0.0,
+    0.4
+  ],
+  "fallbackWeights": [
+    0.25,
+    0.75,
+    0
+  ],
+  "selectionMetric": "validation Brier score",
+  "datasetSplits": [
+    {
+      "seed": 110,
+      "rows": 12000,
+      "positive_rows": 490,
+      "prevalence": 0.04083333333333333,
+      "entity_namespace": "split-110",
+      "first_timestamp": 1767225600.0,
+      "last_timestamp": 1767765555.0,
+      "data_sha256": "16123d28c42a01886b9c9b5dd109b7f36de15685899e11ec74027a452c4f3299"
+    },
+    {
+      "seed": 111,
+      "rows": 4000,
+      "positive_rows": 178,
+      "prevalence": 0.0445,
+      "entity_namespace": "split-111",
+      "first_timestamp": 1769904000.0,
+      "last_timestamp": 1770083955.0,
+      "data_sha256": "79c9f9eba76b0c7c5ab9abbc3dd12390ff603b58c741e164d2435d53abfa7231"
+    },
+    {
+      "seed": 112,
+      "rows": 4000,
+      "positive_rows": 115,
+      "prevalence": 0.02875,
+      "entity_namespace": "split-112",
+      "first_timestamp": 1772323200.0,
+      "last_timestamp": 1772503155.0,
+      "data_sha256": "e65bad8d97e27286b1ab305e3898f4a38aa5c0b1bd0ec6c1543b43e5942b4b04"
+    },
+    {
+      "seed": 113,
+      "rows": 6000,
+      "positive_rows": 222,
+      "prevalence": 0.037,
+      "entity_namespace": "split-113",
+      "first_timestamp": 1775001600.0,
+      "last_timestamp": 1775271555.0,
+      "data_sha256": "73de6835521152e019edba4fc97c50bbf25cc4903a05a23fef708a5039b2d56d"
+    }
+  ]
+}

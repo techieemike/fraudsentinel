@@ -1,0 +1,123 @@
+{
+  "domain": "same held-out synthetic cohort; diagnostic only, no model/weight/threshold changes",
+  "version": "synthetic-trees-graphsage-v3.1",
+  "testDataSha256": "73de6835521152e019edba4fc97c50bbf25cc4903a05a23fef708a5039b2d56d",
+  "operatingPoints": {
+    "lightgbm": {
+      "40": {
+        "precision": 0.8412017167381974,
+        "recall": 0.8828828828828829,
+        "f1": 0.8615384615384616,
+        "truePositive": 196,
+        "falsePositive": 37,
+        "falseNegative": 26,
+        "trueNegative": 5741
+      },
+      "70": {
+        "precision": 0.9045226130653267,
+        "recall": 0.8108108108108109,
+        "f1": 0.8551068883610451,
+        "truePositive": 180,
+        "falsePositive": 19,
+        "falseNegative": 42,
+        "trueNegative": 5759
+      },
+      "90": {
+        "precision": 0.9383561643835616,
+        "recall": 0.6171171171171171,
+        "f1": 0.7445652173913043,
+        "truePositive": 137,
+        "falsePositive": 9,
+        "falseNegative": 85,
+        "trueNegative": 5769
+      }
+    },
+    "xgboost": {
+      "40": {
+        "precision": 0.8427947598253275,
+        "recall": 0.8693693693693694,
+        "f1": 0.8558758314855875,
+        "truePositive": 193,
+        "falsePositive": 36,
+        "falseNegative": 29,
+        "trueNegative": 5742
+      },
+      "70": {
+        "precision": 0.8860103626943006,
+        "recall": 0.7702702702702703,
+        "f1": 0.8240963855421687,
+        "truePositive": 171,
+        "falsePositive": 22,
+        "falseNegative": 51,
+        "trueNegative": 5756
+      },
+      "90": {
+        "precision": 0.9444444444444444,
+        "recall": 0.6126126126126126,
+        "f1": 0.7431693989071039,
+        "truePositive": 136,
+        "falsePositive": 8,
+        "falseNegative": 86,
+        "trueNegative": 5770
+      }
+    },
+    "graphsage": {
+      "40": {
+        "precision": 0.8521739130434782,
+        "recall": 0.8828828828828829,
+        "f1": 0.8672566371681416,
+        "truePositive": 196,
+        "falsePositive": 34,
+        "falseNegative": 26,
+        "trueNegative": 5744
+      },
+      "70": {
+        "precision": 0.8984771573604061,
+        "recall": 0.7972972972972973,
+        "f1": 0.8448687350835322,
+        "truePositive": 177,
+        "falsePositive": 20,
+        "falseNegative": 45,
+        "trueNegative": 5758
+      },
+      "90": {
+        "precision": 0.975,
+        "recall": 0.527027027027027,
+        "f1": 0.6842105263157895,
+        "truePositive": 117,
+        "falsePositive": 3,
+        "falseNegative": 105,
+        "trueNegative": 5775
+      }
+    },
+    "selected": {
+      "40": {
+        "precision": 0.8596491228070176,
+        "recall": 0.8828828828828829,
+        "f1": 0.8711111111111111,
+        "truePositive": 196,
+        "falsePositive": 32,
+        "falseNegative": 26,
+        "trueNegative": 5746
+      },
+      "70": {
+        "precision": 0.9,
+        "recall": 0.8108108108108109,
+        "f1": 0.8530805687203792,
+        "truePositive": 180,
+        "falsePositive": 20,
+        "falseNegative": 42,
+        "trueNegative": 5758
+      },
+      "90": {
+        "precision": 0.9481481481481482,
+        "recall": 0.5765765765765766,
+        "f1": 0.7170868347338936,
+        "truePositive": 128,
+        "falsePositive": 7,
+        "falseNegative": 94,
+        "trueNegative": 5771
+      }
+    }
+  }
+}

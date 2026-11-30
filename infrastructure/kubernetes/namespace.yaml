@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: fraudsentinel
+  labels:
+    app.kubernetes.io/name: fraudsentinel
+    app.kubernetes.io/part-of: fraudsentinel
